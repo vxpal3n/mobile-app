@@ -1,0 +1,2844 @@
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\core\constants\app_constants.dart
+==============================
+import 'package:flutter/material.dart';
+
+class AppConstants {
+  AppConstants._();
+
+  // App Info
+  static const String appName = 'Dashboard Mahasiswa D4TI';
+  static const String appVersion = '1.0.0';
+
+  // Spacing
+  static const double paddingSmall = 8.0;
+  static const double paddingMedium = 16.0;
+  static const double paddingLarge = 24.0;
+
+  // Border Radius
+  static const double radiusSmall = 8.0;
+  static const double radiusMedium = 12.0;
+  static const double radiusLarge = 16.0;
+
+  
+  // Dashboard Gradient Colors
+  static const List<List<Color>> dashboardGradients = [
+    [Color(0xFF667EEA), Color(0xFF764BA2)], // Purple
+    [Color(0xFFF093FB), Color(0xFFF5576C)], // Pink
+    [Color(0xFF4FACFE), Color(0xFF00F2FE)], // Blue
+    [Color(0xFF43E97B), Color(0xFF38F9D7)], // Green
+  ];
+
+  // Individual Gradient Colors (optional for direct access)
+  static const List<Color> gradientPurple = [
+    Color(0xFF667EEA),
+    Color(0xFF764BA2),
+  ];
+  
+  static const List<Color> gradientPink = [
+    Color(0xFFF093FB),
+    Color(0xFFF5576C),
+  ];
+  
+  static const List<Color> gradientBlue = [
+    Color(0xFF4FACFE),
+    Color(0xFF00F2FE),
+  ];
+  
+  static const List<Color> gradientGreen = [
+    Color(0xFF43E97B),
+    Color(0xFF38F9D7),
+  ];
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\core\theme\app_theme.dart
+==============================
+import 'package:flutter/material.dart';
+
+class AppTheme {
+  AppTheme._();
+
+  // Colors (Diperbaiki penulisan Hex Code-nya)
+  static const Color primaryColor = Color(0xFF1E88E5);
+  static const Color errorColor = Color(0xFFE53935);
+  static const Color successColor = Color(0xFF43A047);
+  static const Color backgroundColor = Color(0xFFF5F5F5);
+  static const Color cardColor = Colors.white;
+  static const Color textPrimaryColor = Color(0xFF212121);
+  static const Color textSecondaryColor = Color(0xFF757575);
+
+  // Light Theme
+  static ThemeData lightTheme = ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.light,
+    primaryColor: primaryColor,
+    scaffoldBackgroundColor: backgroundColor,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: primaryColor,
+      brightness: Brightness.light,
+    ),
+    appBarTheme: const AppBarTheme(
+      elevation: 0,
+      centerTitle: true,
+      backgroundColor: primaryColor,
+      foregroundColor: Colors.white,
+      iconTheme: IconThemeData(color: Colors.white),
+    ),
+    cardTheme: CardThemeData(
+      elevation: 2,
+      color: cardColor,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+  );
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\core\widgets\common_widgets.dart
+==============================
+import 'package:flutter/material.dart';
+import '../constants/app_constants.dart';
+import '../theme/app_theme.dart';
+
+// Loading Widget
+class LoadingWidget extends StatelessWidget {
+  const LoadingWidget({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(child: CircularProgressIndicator());
+  }
+}
+
+// Error Widget
+class CustomErrorWidget extends StatelessWidget {
+  final String message;
+  final VoidCallback? onRetry;
+
+  const CustomErrorWidget({Key? key, required this.message, this.onRetry}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppConstants.paddingLarge),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline, size: 64, color: AppTheme.errorColor),
+            const SizedBox(height: AppConstants.paddingMedium),
+            Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+            if (onRetry != null) ...[
+              const SizedBox(height: AppConstants.paddingLarge),
+              ElevatedButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Coba Lagi'),
+              ),
+            ]
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\dashboard\data\models\dashboard_model.dart
+==============================
+class DashboardStats {
+  final String title;
+  final String value;
+  final String subtitle;
+  final double percentage;
+  final bool isIncrease;
+
+  DashboardStats({
+    required this.title,
+    required this.value,
+    required this.subtitle,
+    required this.percentage,
+    required this.isIncrease,
+  });
+}
+
+class DashboardData {
+  final List<DashboardStats> stats;
+  final String userName;
+  final DateTime lastUpdate;
+
+  DashboardData({
+    required this.stats,
+    required this.userName,
+    required this.lastUpdate,
+  });
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\dashboard\data\repositories\dashboard_repository.dart
+==============================
+import '../models/dashboard_model.dart';
+
+class DashboardRepository {
+  // Mendapatkan data dashboard dengan simulasi delay jaringan
+  Future<DashboardData> getDashboardData() async {
+    await Future.delayed(const Duration(seconds: 1)); 
+
+    return DashboardData(
+      userName: 'Admin D4TI',
+      lastUpdate: DateTime.now(),
+      stats: [
+        DashboardStats(
+          title: 'Total Mahasiswa',
+          value: '1,200',
+          subtitle: 'Mahasiswa terdaftar',
+          percentage: 8.5,
+          isIncrease: true,
+        ),
+        DashboardStats(
+          title: 'Mahasiswa Aktif',
+          value: '550',
+          subtitle: 'Sedang kuliah',
+          percentage: 5.2,
+          isIncrease: true,
+        ),
+        DashboardStats(
+          title: 'Dosen',
+          value: '650',
+          subtitle: 'Pengajar aktif',
+          percentage: 2.1,
+          isIncrease: false,
+        ),
+        DashboardStats(
+          title: 'Profile', // Di modul pakai 'Profile', tapi di navigasi ngeceknya 'Mahasiswa Lulus'
+          value: '',
+          subtitle: '',
+          percentage: 3.5,
+          isIncrease: true,
+        ),
+      ],
+    );
+  }
+
+  Future<DashboardData> refreshDashboard() async {
+    return getDashboardData();
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\dashboard\presentation\pages\dashboard_page.dart
+==============================
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/common_widgets.dart';
+import '../providers/dashboard_provider.dart';
+import '../widgets/dashboard_widgets.dart';
+import '../widgets/dashboard_quick_actions.dart';
+import '../widgets/dashboard_activity_card.dart';
+
+import '../../../dosen/presentation/pages/dosen_page.dart';
+import '../../../mahasiswa/presentation/pages/mahasiswa_page.dart';
+import '../../../mahasiswa_aktif/presentation/pages/mahasiswa_aktif_page.dart';
+import '../../../profile/presentation/pages/profile_page.dart';
+
+class DashboardPage extends ConsumerWidget {
+  const DashboardPage({super.key});
+
+  // Fungsi untuk mendapatkan icon sesuai judul stat
+  IconData _getIconForStat(String title) {
+    switch (title) {
+      case 'Total Mahasiswa': return Icons.school_rounded;
+      case 'Mahasiswa Aktif': return Icons.person_outline_rounded;
+      case 'Dosen': return Icons.people_outline_rounded;
+      case 'Profile': return Icons.person;
+      default: return Icons.analytics_outlined;
+    }
+  }
+
+  // Fungsi untuk format tanggal manual
+  String _formatDate(DateTime date) {
+    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    return "${date.day} ${months[date.month - 1]} ${date.year}, ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}";
+  }
+
+  // Animasi Transisi Halaman (Slide dari bawah ke atas)
+  Route _createRoute(Widget page) {
+    return PageRouteBuilder(
+      pageBuilder: (context, animation, secondaryAnimation) => page,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        const begin = Offset(1.0, 0.0); // Dari kanan
+        const end = Offset.zero;
+        const curve = Curves.easeInOutCubic;
+
+        var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+        var offsetAnimation = animation.drive(tween);
+
+        return SlideTransition(position: offsetAnimation, child: child);
+      },
+      transitionDuration: const Duration(milliseconds: 400),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dashboardState = ref.watch(dashboardNotifierProvider);
+    final selectedIndex = ref.watch(selectedStatIndexProvider);
+
+    return Scaffold(
+      body: dashboardState.when(
+        loading: () => const LoadingWidget(),
+        error: (error, stack) => CustomErrorWidget(
+          message: 'Gagal memuat data:\n${error.toString()}',
+          onRetry: () => ref.read(dashboardNotifierProvider.notifier).refresh(),
+        ),
+        data: (dashboardData) {
+          return RefreshIndicator(
+            onRefresh: () async {
+              ref.invalidate(dashboardNotifierProvider);
+            },
+            child: CustomScrollView(
+              slivers: [
+                // Header Modern
+                SliverToBoxAdapter(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Theme.of(context).primaryColor,
+                          Theme.of(context).primaryColor.withBlue(220),
+                        ],
+                      ),
+                      borderRadius: const BorderRadius.only(
+                        bottomLeft: Radius.circular(32),
+                        bottomRight: Radius.circular(32),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Theme.of(context).primaryColor.withOpacity(0.3),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: SafeArea(
+                      bottom: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Selamat Datang! 👋',
+                                        style: TextStyle(
+                                          color: Colors.white.withOpacity(0.9),
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        dashboardData.userName,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 28,
+                                          fontWeight: FontWeight.bold,
+                                          letterSpacing: -0.5,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.2),
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(color: Colors.white.withOpacity(0.3), width: 2),
+                                  ),
+                                  child: IconButton(
+                                    icon: const Icon(Icons.notifications_outlined, color: Colors.white, size: 26),
+                                    onPressed: () {},
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: Colors.white.withOpacity(0.2), width: 1),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.calendar_today_rounded, color: Colors.white.withOpacity(0.9), size: 18),
+                                  const SizedBox(width: 12),
+                                  Text(
+                                    'Update: ${_formatDate(dashboardData.lastUpdate)}',
+                                    style: TextStyle(
+                                      color: Colors.white.withOpacity(0.9),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                // Bagian Statistik (Modern Grid)
+                SliverPadding(
+                  padding: const EdgeInsets.all(24),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Statistik',
+                              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: -0.5),
+                            ),
+                            TextButton.icon(
+                              onPressed: () => ref.invalidate(dashboardNotifierProvider),
+                              icon: const Icon(Icons.refresh_rounded, size: 18),
+                              label: const Text('Refresh'),
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 16,
+                            mainAxisSpacing: 16,
+                            childAspectRatio: 1.0, // Diubah agar card lebih proporsional
+                          ),
+                          itemCount: dashboardData.stats.length,
+                          itemBuilder: (context, index) {
+                            final stat = dashboardData.stats[index];
+                            return ModernStatCard(
+                              stats: stat,
+                              icon: _getIconForStat(stat.title),
+                              gradientColors: AppConstants.dashboardGradients[index % AppConstants.dashboardGradients.length],
+                              isSelected: selectedIndex == index,
+                              onTap: () {
+                                // Update State Provider
+                                ref.read(selectedStatIndexProvider.notifier).updateIndex(index);
+                                
+                                // Logika Navigasi
+                                Widget? targetPage;
+                                switch (stat.title) {
+                                  case 'Total Mahasiswa':
+                                    targetPage = const MahasiswaPage();
+                                    break;
+                                  case 'Mahasiswa Aktif':
+                                    targetPage = const MahasiswaAktifPage();
+                                    break;
+                                  case 'Dosen':
+                                    targetPage = const DosenPage();
+                                    break;
+                                  case 'Profile':
+                                    targetPage = const ProfilePage();
+                                    break;
+                                }
+
+                                if (targetPage != null) {
+                                  Navigator.push(context, _createRoute(targetPage));
+                                }
+                              },
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 28),
+
+                        /// QUICK ACTION
+                        const Text(
+                          "Akses Cepat",
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        DashboardQuickActions(
+                          onMahasiswaTap: () {
+                            Navigator.push(context, _createRoute(const MahasiswaPage()));
+                          },
+
+                          onDosenTap: () {
+                            Navigator.push(context, _createRoute(const DosenPage()));
+                          },
+
+                          onAktifTap: () {
+                            Navigator.push(context, _createRoute(const MahasiswaAktifPage()));
+                          },
+                        ),
+
+                        const SizedBox(height: 28),
+
+                        /// RECENT ACTIVITY
+                        const Text(
+                          "Aktivitas Terbaru",
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        const DashboardActivityCard(
+                          title: "Mahasiswa Baru Ditambahkan",
+                          subtitle: "3 mahasiswa baru terdaftar hari ini",
+                          icon: Icons.person_add_alt_1,
+                        ),
+
+                        const DashboardActivityCard(
+                          title: "Update Data Dosen",
+                          subtitle: "Data dosen terakhir diperbarui",
+                          icon: Icons.update,
+                        ),
+
+                        const DashboardActivityCard(
+                          title: "Sinkronisasi Sistem",
+                          subtitle: "Database terakhir disinkronkan",
+                          icon: Icons.sync,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SliverPadding(padding: EdgeInsets.only(bottom: 24)),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\dashboard\presentation\providers\dashboard_provider.dart
+==============================
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/models/dashboard_model.dart';
+import '../../data/repositories/dashboard_repository.dart';
+
+// Provider untuk Repository (Tetap)
+final dashboardRepositoryProvider = Provider<DashboardRepository>((ref) {
+  return DashboardRepository();
+});
+
+// 1. Menggunakan AsyncNotifier sebagai pengganti StateNotifier
+class DashboardNotifier extends AsyncNotifier<DashboardData> {
+  @override
+  Future<DashboardData> build() async {
+    // Fungsi build() ini otomatis berjalan saat pertama kali dipanggil.
+    // Menggantikan fungsi loadDashboard() yang lama.
+    final repository = ref.watch(dashboardRepositoryProvider);
+    return await repository.getDashboardData();
+  }
+
+  // Fungsi untuk refresh data
+  Future<void> refresh() async {
+    state = const AsyncLoading(); // Paksa state jadi loading
+    try {
+      final repository = ref.read(dashboardRepositoryProvider);
+      final data = await repository.refreshDashboard();
+      state = AsyncData(data); // Masukkan data jika berhasil
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace); // Lempar error jika gagal
+    }
+  }
+}
+
+// Gunakan AsyncNotifierProvider
+final dashboardNotifierProvider = AsyncNotifierProvider<DashboardNotifier, DashboardData>(() {
+  return DashboardNotifier();
+});
+
+
+// 2. Menggunakan Notifier biasa sebagai pengganti StateProvider
+class SelectedStatNotifier extends Notifier<int> {
+  @override
+  int build() => 0; // Nilai default awal index
+
+  // Fungsi untuk mengubah index
+  void updateIndex(int index) {
+    state = index;
+  }
+}
+
+// Gunakan NotifierProvider
+final selectedStatIndexProvider = NotifierProvider<SelectedStatNotifier, int>(() {
+  return SelectedStatNotifier();
+});
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\dashboard\presentation\widgets\dashboard_activity_card.dart
+==============================
+import 'package:flutter/material.dart';
+
+class DashboardActivityCard extends StatelessWidget {
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+
+  const DashboardActivityCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+
+      child: ListTile(
+        leading: Container(
+          padding: const EdgeInsets.all(10),
+
+          decoration: BoxDecoration(
+            color: Theme.of(context).primaryColor.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+
+          child: Icon(icon, color: Theme.of(context).primaryColor),
+        ),
+
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+
+        subtitle: Text(subtitle),
+
+        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+      ),
+    );
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\dashboard\presentation\widgets\dashboard_quick_actions.dart
+==============================
+import 'package:flutter/material.dart';
+
+class DashboardQuickActions extends StatelessWidget {
+  final VoidCallback onMahasiswaTap;
+  final VoidCallback onDosenTap;
+  final VoidCallback onAktifTap;
+
+  const DashboardQuickActions({
+    super.key,
+    required this.onMahasiswaTap,
+    required this.onDosenTap,
+    required this.onAktifTap,
+  });
+
+  Widget _actionButton(
+    BuildContext context,
+    IconData icon,
+    String label,
+    VoidCallback onTap,
+  ) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.08),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              )
+            ],
+          ),
+          child: Column(
+            children: [
+              Icon(icon, size: 28, color: Theme.of(context).primaryColor),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+
+    return Row(
+      children: [
+
+        _actionButton(
+          context,
+          Icons.school_rounded,
+          "Mahasiswa",
+          onMahasiswaTap,
+        ),
+
+        const SizedBox(width: 12),
+
+        _actionButton(
+          context,
+          Icons.people_outline_rounded,
+          "Dosen",
+          onDosenTap,
+        ),
+
+        const SizedBox(width: 12),
+
+        _actionButton(
+          context,
+          Icons.person_outline_rounded,
+          "Aktif",
+          onAktifTap,
+        ),
+      ],
+    );
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\dashboard\presentation\widgets\dashboard_widgets.dart
+==============================
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../data/models/dashboard_model.dart';
+
+// --- WIDGET MODERN STAT CARD ---
+class ModernStatCard extends StatefulWidget {
+  final DashboardStats stats;
+  final IconData icon;
+  final List<Color> gradientColors;
+  final bool isSelected;
+  final VoidCallback? onTap;
+
+  const ModernStatCard({
+    Key? key,
+    required this.stats,
+    required this.icon,
+    required this.gradientColors,
+    this.isSelected = false,
+    this.onTap,
+  }) : super(key: key);
+
+  @override
+  State<ModernStatCard> createState() => _ModernStatCardState();
+}
+
+class _ModernStatCardState extends State<ModernStatCard> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+  bool isPressed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) {
+        setState(() => isPressed = true);
+        _controller.forward();
+      },
+      onTapUp: (_) {
+        setState(() => isPressed = false);
+        _controller.reverse();
+        widget.onTap?.call();
+      },
+      onTapCancel: () {
+        setState(() => isPressed = false);
+        _controller.reverse();
+      },
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: widget.gradientColors,
+            ),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: widget.gradientColors[0].withOpacity(0.3),
+                blurRadius: widget.isSelected ? 20 : 12,
+                offset: Offset(0, widget.isSelected ? 8 : 4),
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              // Efek Lingkaran Kaca (Glassmorphism)
+              Positioned(
+                right: -20,
+                top: -20,
+                child: Container(
+                  width: 100, height: 100,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.1),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: -10,
+                bottom: -10,
+                child: Container(
+                  width: 60, height: 60,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.1),
+                  ),
+                ),
+              ),
+              // Konten Card
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(widget.icon, color: Colors.white, size: 24),
+                    ),
+                    const Spacer(),
+                    Text(
+                      widget.stats.value,
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      widget.stats.title,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.white.withOpacity(0.9),
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// --- WIDGET HEADER ---
+class DashboardHeader extends ConsumerWidget {
+  final String userName;
+
+  const DashboardHeader({Key? key, required this.userName}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Container(
+      padding: const EdgeInsets.all(AppConstants.paddingLarge),
+      decoration: const BoxDecoration(
+        color: AppTheme.primaryColor,
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(AppConstants.radiusLarge),
+          bottomRight: Radius.circular(AppConstants.radiusLarge),
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Selamat Datang',
+                      style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 14),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      userName,
+                      style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+                CircleAvatar(
+                  radius: 24,
+                  backgroundColor: Colors.white.withOpacity(0.2),
+                  child: const Icon(Icons.person, color: Colors.white, size: 28),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppConstants.paddingMedium),
+            Text(
+              'Data Mahasiswa D4TI',
+              style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 14),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\dosen\data\models\dosen_model.dart
+==============================
+class AddressModel {
+  final String street;
+  final String suite;
+  final String city;
+  final String zipcode;
+
+  AddressModel({
+    required this.street,
+    required this.suite,
+    required this.city,
+    required this.zipcode,
+  });
+
+  factory AddressModel.fromJson(Map<String, dynamic> json) {
+    return AddressModel(
+      street: json['street'] ?? '',
+      suite: json['suite'] ?? '',
+      city: json['city'] ?? '',
+      zipcode: json['zipcode'] ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {'street': street, 'suite': suite, 'city': city, 'zipcode': zipcode};
+  }
+}
+
+class DosenModel {
+  final int id;
+  final String name;
+  final String username;
+  final String email;
+  final AddressModel address;
+
+  DosenModel({
+    required this.id,
+    required this.name,
+    required this.username,
+    required this.email,
+    required this.address,
+  });
+
+  factory DosenModel.fromJson(Map<String, dynamic> json) {
+    return DosenModel(
+      id: json['id'] ?? 0,
+      name: json['name'] ?? '',
+      username: json['username'] ?? '',
+      email: json['email'] ?? '',
+      address: AddressModel.fromJson(json['address'] ?? {}),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'username': username,
+      'email': email,
+      'address': address.toJson(),
+    };
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\dosen\data\repositories\dosen_repository.dart
+==============================
+import 'package:dio/dio.dart';
+import '../models/dosen_model.dart';
+
+class DosenRepository {
+  final Dio _dio = Dio(); // Inisialisasi Dio
+
+  /// Mendapatkan daftar dosen menggunakan Dio
+  Future<List<DosenModel>> getDosenList() async {
+    try {
+      final response = await _dio.get('https://jsonplaceholder.typicode.com/users');
+
+      if (response.statusCode == 200) {
+        // Dio otomatis mendeteksi response JSON dan mengubahnya menjadi List/Map
+        final List<dynamic> data = response.data;
+        return data.map((json) => DosenModel.fromJson(json)).toList();
+      } else {
+        throw Exception('Gagal memuat data dosen: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Terjadi kesalahan jaringan: $e');
+    }
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\dosen\presentation\pages\dosen_page.dart
+==============================
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/common_widgets.dart';
+import '../providers/dosen_provider.dart';
+import '../widgets/dosen_widget.dart';
+
+class DosenPage extends ConsumerWidget {
+  const DosenPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dosenState = ref.watch(dosenNotifierProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Data Dosen'),
+        elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded),
+            tooltip: 'Refresh',
+            onPressed: () {
+              ref.read(dosenNotifierProvider.notifier).refresh();
+            },
+          ),
+        ],
+      ),
+      body: dosenState.when(
+        loading: () => const LoadingWidget(),
+        error: (error, stack) => CustomErrorWidget(
+          message: 'Gagal memuat data dosen:\n${error.toString()}',
+          onRetry: () => ref.read(dosenNotifierProvider.notifier).refresh(),
+        ),
+        data: (dosenList) {
+          return RefreshIndicator(
+            onRefresh: () async {
+              await ref.read(dosenNotifierProvider.notifier).refresh();
+            },
+            child: ListView.builder(
+              padding: const EdgeInsets.only(top: 16, bottom: 24),
+              itemCount: dosenList.length,
+              itemBuilder: (context, index) {
+                return ModernDosenCard(
+                  dosen: dosenList[index],
+                  gradientColors: AppConstants.dashboardGradients[index % AppConstants.dashboardGradients.length],
+                  onTap: () {
+                    // Bisa ditambahkan navigasi ke detail dosen nanti
+                  },
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\dosen\presentation\providers\dosen_provider.dart
+==============================
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/models/dosen_model.dart';
+import '../../data/repositories/dosen_repository.dart';
+
+final dosenRepositoryProvider = Provider<DosenRepository>((ref) {
+  return DosenRepository();
+});
+
+// Menggunakan AsyncNotifier dengan autoDispose agar memory bersih saat pindah halaman
+class DosenNotifier extends AsyncNotifier<List<DosenModel>> {
+  @override
+  Future<List<DosenModel>> build() async {
+    final repository = ref.watch(dosenRepositoryProvider);
+    return await repository.getDosenList();
+  }
+
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+    try {
+      final repository = ref.read(dosenRepositoryProvider);
+      final data = await repository.getDosenList();
+      state = AsyncData(data);
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
+    }
+  }
+}
+
+final dosenNotifierProvider = AsyncNotifierProvider.autoDispose<DosenNotifier, List<DosenModel>>(() {
+  return DosenNotifier();
+});
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\dosen\presentation\widgets\dosen_widget.dart
+==============================
+import 'package:flutter/material.dart';
+import '../../data/models/dosen_model.dart';
+
+class ModernDosenCard extends StatefulWidget {
+  final DosenModel dosen;
+  final VoidCallback? onTap;
+  final List<Color>? gradientColors;
+
+  const ModernDosenCard({
+    Key? key,
+    required this.dosen,
+    this.onTap,
+    this.gradientColors,
+  }) : super(key: key);
+
+  @override
+  State<ModernDosenCard> createState() => _ModernDosenCardState();
+}
+
+class _ModernDosenCardState extends State<ModernDosenCard> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 150),
+      vsync: this,
+    );
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.97).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Widget _buildInfoRow(IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, size: 14, color: Colors.grey[600]),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final gradientColors = widget.gradientColors ?? [
+      Theme.of(context).primaryColor,
+      Theme.of(context).primaryColor.withOpacity(0.7),
+    ];
+
+    return GestureDetector(
+      onTapDown: (_) => _controller.forward(),
+      onTapUp: (_) {
+        _controller.reverse();
+        widget.onTap?.call();
+      },
+      onTapCancel: () => _controller.reverse(),
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Colors.white, gradientColors[0].withOpacity(0.05)],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: gradientColors[0].withOpacity(0.1),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+            border: Border.all(color: gradientColors[0].withOpacity(0.1), width: 1),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                // Avatar dengan Gradient
+                Container(
+                  width: 60, height: 60,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: gradientColors,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: gradientColors[0].withOpacity(0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: Text(
+                      widget.dosen.name.substring(0, 1).toUpperCase(),
+                      style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                // Informasi Dosen
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.dosen.name,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: -0.3),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 8),
+                      _buildInfoRow(Icons.account_circle_outlined, '@${widget.dosen.username}'),
+                      const SizedBox(height: 4),
+                      _buildInfoRow(Icons.email_outlined, widget.dosen.email),
+                      const SizedBox(height: 4),
+                      _buildInfoRow(
+                        Icons.location_on_outlined,
+                        '${widget.dosen.address.street}, ${widget.dosen.address.city}',
+                      ),
+                    ],
+                  ),
+                ),
+                // Icon Panah Kanan
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: gradientColors[0].withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(Icons.arrow_forward_ios_rounded, size: 16, color: gradientColors[0]),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\mahasiswa\data\models\mahasiswa_model.dart
+==============================
+class MahasiswaModel {
+  final String nama;
+  final String nim;
+  final String email;
+  final String jurusan;
+
+  MahasiswaModel({
+    required this.nama,
+    required this.nim,
+    required this.email,
+    required this.jurusan,
+  });
+
+  factory MahasiswaModel.fromJson(Map<String, dynamic> json) {
+    return MahasiswaModel(
+      nama: json['nama'] ?? '',
+      nim: json['nim'] ?? '',
+      email: json['email'] ?? '',
+      jurusan: json['jurusan'] ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'nama': nama,
+      'nim': nim,
+      'email': email,
+      'jurusan': jurusan,
+    };
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\mahasiswa\data\repositories\mahasiswa_repository.dart
+==============================
+import '../models/mahasiswa_model.dart';
+
+class MahasiswaRepository {
+
+  Future<List<MahasiswaModel>> getMahasiswaList() async {
+    await Future.delayed(const Duration(seconds: 1));
+
+    return [
+      MahasiswaModel(
+        nama: 'Valentino Chandra',
+        nim: '434241045',
+        email: 'valentino@example.com',
+        jurusan: 'Teknik Informatika',
+      ),
+      MahasiswaModel(
+        nama: 'Bagus Prasojo',
+        nim: '434241076',
+        email: 'bagus@example.com',
+        jurusan: 'Teknik Informatika',
+      ),
+      MahasiswaModel(
+        nama: 'Iraino Syamsi',
+        nim: '434241131',
+        email: 'iraino@example.com',
+        jurusan: 'Teknik Informatika',
+      ),
+    ];
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\mahasiswa\presentation\pages\mahasiswa_page.dart
+==============================
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/common_widgets.dart';
+import '../providers/mahasiswa_provider.dart';
+import '../widgets/mahasiswa_widget.dart';
+
+class MahasiswaPage extends ConsumerWidget {
+  const MahasiswaPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+
+    final mahasiswaState = ref.watch(mahasiswaNotifierProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Data Mahasiswa"),
+        elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: () {
+              ref.read(mahasiswaNotifierProvider.notifier).refresh();
+            },
+          ),
+        ],
+      ),
+
+      body: mahasiswaState.when(
+        loading: () => const LoadingWidget(),
+
+        error: (error, stack) => CustomErrorWidget(
+          message: "Gagal memuat data mahasiswa\n${error.toString()}",
+          onRetry: () =>
+              ref.read(mahasiswaNotifierProvider.notifier).refresh(),
+        ),
+
+        data: (mahasiswaList) {
+
+          return RefreshIndicator(
+            onRefresh: () async {
+              await ref.read(mahasiswaNotifierProvider.notifier).refresh();
+            },
+
+            child: ListView.builder(
+              padding: const EdgeInsets.only(top: 16, bottom: 24),
+              itemCount: mahasiswaList.length,
+
+              itemBuilder: (context, index) {
+                return ModernMahasiswaCard(
+                  mahasiswa: mahasiswaList[index],
+
+                  gradientColors:
+                      AppConstants.dashboardGradients[
+                          index % AppConstants.dashboardGradients.length],
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\mahasiswa\presentation\providers\mahasiswa_provider.dart
+==============================
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/models/mahasiswa_model.dart';
+import '../../data/repositories/mahasiswa_repository.dart';
+
+final mahasiswaRepositoryProvider =
+    Provider<MahasiswaRepository>((ref) {
+  return MahasiswaRepository();
+});
+
+class MahasiswaNotifier extends AsyncNotifier<List<MahasiswaModel>> {
+
+  @override
+  Future<List<MahasiswaModel>> build() async {
+    final repository = ref.watch(mahasiswaRepositoryProvider);
+    return repository.getMahasiswaList();
+  }
+
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+
+    try {
+      final repository = ref.read(mahasiswaRepositoryProvider);
+      final data = await repository.getMahasiswaList();
+
+      state = AsyncData(data);
+
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
+    }
+  }
+}
+
+final mahasiswaNotifierProvider =
+AsyncNotifierProvider.autoDispose<MahasiswaNotifier, List<MahasiswaModel>>(
+  () => MahasiswaNotifier(),
+);
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\mahasiswa\presentation\widgets\mahasiswa_widget.dart
+==============================
+import 'package:flutter/material.dart';
+import '../../data/models/mahasiswa_model.dart';
+
+class ModernMahasiswaCard extends StatefulWidget {
+  final MahasiswaModel mahasiswa;
+  final VoidCallback? onTap;
+  final List<Color>? gradientColors;
+
+  const ModernMahasiswaCard({
+    super.key,
+    required this.mahasiswa,
+    this.onTap,
+    this.gradientColors,
+  });
+
+  @override
+  State<ModernMahasiswaCard> createState() => _ModernMahasiswaCardState();
+}
+
+class _ModernMahasiswaCardState extends State<ModernMahasiswaCard>
+    with SingleTickerProviderStateMixin {
+
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 150),
+      vsync: this,
+    );
+
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.97).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Widget _infoRow(IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, size: 14, color: Colors.grey[600]),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+            overflow: TextOverflow.ellipsis,
+          ),
+        )
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+
+    final gradientColors = widget.gradientColors ??
+        [
+          Theme.of(context).primaryColor,
+          Theme.of(context).primaryColor.withOpacity(0.7),
+        ];
+
+    return GestureDetector(
+      onTapDown: (_) => _controller.forward(),
+      onTapUp: (_) {
+        _controller.reverse();
+        widget.onTap?.call();
+      },
+      onTapCancel: () => _controller.reverse(),
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.white, gradientColors[0].withOpacity(0.05)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: gradientColors[0].withOpacity(0.1)),
+            boxShadow: [
+              BoxShadow(
+                color: gradientColors[0].withOpacity(0.1),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              )
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+
+                /// Avatar
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: gradientColors),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Center(
+                    child: Text(
+                      widget.mahasiswa.nama[0].toUpperCase(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 16),
+
+                /// Info
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+
+                      Text(
+                        widget.mahasiswa.nama,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      _infoRow(Icons.badge_outlined, "NIM: ${widget.mahasiswa.nim}"),
+                      const SizedBox(height: 4),
+                      _infoRow(Icons.email_outlined, widget.mahasiswa.email),
+                      const SizedBox(height: 4),
+                      _infoRow(Icons.school_outlined, widget.mahasiswa.jurusan),
+                    ],
+                  ),
+                ),
+
+                Icon(Icons.arrow_forward_ios_rounded,
+                    size: 16, color: gradientColors[0]),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\mahasiswa_aktif\data\models\mahasiswa_aktif_model.dart
+==============================
+class MahasiswaAktifModel {
+  final String nama;
+  final String nim;
+  final String jurusan;
+  final String semester;
+
+  MahasiswaAktifModel({
+    required this.nama,
+    required this.nim,
+    required this.jurusan,
+    required this.semester,
+  });
+
+  factory MahasiswaAktifModel.fromJson(Map<String, dynamic> json) {
+    return MahasiswaAktifModel(
+      nama: json['nama'] ?? '',
+      nim: json['nim'] ?? '',
+      jurusan: json['jurusan'] ?? '',
+      semester: json['semester'] ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'nama': nama,
+      'nim': nim,
+      'jurusan': jurusan,
+      'semester': semester,
+    };
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\mahasiswa_aktif\data\repositories\mahasiswa_aktif_repository.dart
+==============================
+import '../models/mahasiswa_aktif_model.dart';
+
+class MahasiswaAktifRepository {
+
+  Future<List<MahasiswaAktifModel>> getMahasiswaAktif() async {
+
+    await Future.delayed(const Duration(seconds: 1));
+
+    return [
+      MahasiswaAktifModel(
+        nama: "Rafi Ihya",
+        nim: "434241016",
+        jurusan: "Teknik Informatika",
+        semester: "4",
+      ),
+      MahasiswaAktifModel(
+        nama: "Ahmad Irsyad",
+        nim: "434241041",
+        jurusan: "Teknik Informatika",
+        semester: "4",
+      ),
+      MahasiswaAktifModel(
+        nama: "Glennovian Benhur",
+        nim: "434241044",
+        jurusan: "Teknik Informatika",
+        semester: "4",
+      ),
+    ];
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\mahasiswa_aktif\presentation\pages\mahasiswa_aktif_page.dart
+==============================
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/constants/app_constants.dart';
+import '../../../../core/widgets/common_widgets.dart';
+import '../providers/mahasiswa_aktif_provider.dart';
+import '../widgets/mahasiswa_aktif_widget.dart';
+
+class MahasiswaAktifPage extends ConsumerWidget {
+  const MahasiswaAktifPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+
+    final mahasiswaState = ref.watch(mahasiswaAktifProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Mahasiswa Aktif"),
+        elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: () {
+              ref.read(mahasiswaAktifProvider.notifier).refresh();
+            },
+          ),
+        ],
+      ),
+
+      body: mahasiswaState.when(
+        loading: () => const LoadingWidget(),
+
+        error: (error, stack) => CustomErrorWidget(
+          message: "Gagal memuat data mahasiswa aktif\n${error.toString()}",
+          onRetry: () =>
+              ref.read(mahasiswaAktifProvider.notifier).refresh(),
+        ),
+
+        data: (mahasiswaList) {
+
+          return RefreshIndicator(
+            onRefresh: () async {
+              await ref.read(mahasiswaAktifProvider.notifier).refresh();
+            },
+
+            child: ListView.builder(
+              padding: const EdgeInsets.only(top: 16, bottom: 24),
+              itemCount: mahasiswaList.length,
+
+              itemBuilder: (context, index) {
+
+                return ModernMahasiswaAktifCard(
+                  mahasiswa: mahasiswaList[index],
+
+                  gradientColors:
+                      AppConstants.dashboardGradients[
+                          index % AppConstants.dashboardGradients.length],
+
+                  onTap: () {
+                    // nanti bisa ke detail mahasiswa
+                  },
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\mahasiswa_aktif\presentation\providers\mahasiswa_aktif_provider.dart
+==============================
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/models/mahasiswa_aktif_model.dart';
+import '../../data/repositories/mahasiswa_aktif_repository.dart';
+
+final mahasiswaAktifRepositoryProvider =
+    Provider<MahasiswaAktifRepository>((ref) {
+  return MahasiswaAktifRepository();
+});
+
+class MahasiswaAktifNotifier extends AsyncNotifier<List<MahasiswaAktifModel>> {
+
+  @override
+  Future<List<MahasiswaAktifModel>> build() async {
+    final repo = ref.watch(mahasiswaAktifRepositoryProvider);
+    return repo.getMahasiswaAktif();
+  }
+
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+
+    try {
+      final repo = ref.read(mahasiswaAktifRepositoryProvider);
+      final data = await repo.getMahasiswaAktif();
+
+      state = AsyncData(data);
+    } catch (error, stackTrace) {
+      state = AsyncError(error, stackTrace);
+    }
+  }
+}
+
+final mahasiswaAktifProvider =
+AsyncNotifierProvider.autoDispose<
+MahasiswaAktifNotifier,
+List<MahasiswaAktifModel>>(
+  () => MahasiswaAktifNotifier(),
+);
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\mahasiswa_aktif\presentation\widgets\mahasiswa_aktif_widget.dart
+==============================
+import 'package:flutter/material.dart';
+import '../../data/models/mahasiswa_aktif_model.dart';
+
+class ModernMahasiswaAktifCard extends StatefulWidget {
+  final MahasiswaAktifModel mahasiswa;
+  final VoidCallback? onTap;
+  final List<Color>? gradientColors;
+
+  const ModernMahasiswaAktifCard({
+    Key? key,
+    required this.mahasiswa,
+    this.onTap,
+    this.gradientColors,
+  }) : super(key: key);
+
+  @override
+  State<ModernMahasiswaAktifCard> createState() => _ModernMahasiswaAktifCardState();
+}
+
+class _ModernMahasiswaAktifCardState extends State<ModernMahasiswaAktifCard>
+    with SingleTickerProviderStateMixin {
+
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 150),
+      vsync: this,
+    );
+
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.97).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Widget _buildInfoRow(IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, size: 14, color: Colors.grey[600]),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 13,
+              color: Colors.grey[700],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+
+    final gradientColors = widget.gradientColors ??
+        [
+          Theme.of(context).primaryColor,
+          Theme.of(context).primaryColor.withOpacity(0.7),
+        ];
+
+    return GestureDetector(
+      onTapDown: (_) => _controller.forward(),
+      onTapUp: (_) {
+        _controller.reverse();
+        widget.onTap?.call();
+      },
+      onTapCancel: () => _controller.reverse(),
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: Container(
+          margin: const EdgeInsets.only(
+            bottom: 16,
+            left: 16,
+            right: 16,
+          ),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.white,
+                gradientColors[0].withOpacity(0.05),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: gradientColors[0].withOpacity(0.1),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+            border: Border.all(
+              color: gradientColors[0].withOpacity(0.1),
+              width: 1,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+
+                /// Avatar
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: gradientColors,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: gradientColors[0].withOpacity(0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: Text(
+                      widget.mahasiswa.nama.substring(0, 1).toUpperCase(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 16),
+
+                /// Info Mahasiswa
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+
+                      Text(
+                        widget.mahasiswa.nama,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: -0.3,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      _buildInfoRow(
+                        Icons.badge_outlined,
+                        "NIM: ${widget.mahasiswa.nim}",
+                      ),
+
+                      const SizedBox(height: 4),
+
+                      _buildInfoRow(
+                        Icons.school_outlined,
+                        widget.mahasiswa.jurusan,
+                      ),
+
+                      const SizedBox(height: 4),
+
+                      _buildInfoRow(
+                        Icons.calendar_month_outlined,
+                        "Semester ${widget.mahasiswa.semester}",
+                      ),
+                    ],
+                  ),
+                ),
+
+                /// Arrow
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: gradientColors[0].withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 16,
+                    color: gradientColors[0],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\profile\presentation\pages\profile_page.dart
+==============================
+import 'package:flutter/material.dart';
+
+import '../widgets/profile_header_card.dart';
+import '../widgets/profile_menu_tile.dart';
+
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Profil Saya'),
+        elevation: 0,
+      ),
+
+      body: ListView(
+        padding: const EdgeInsets.all(24),
+
+        children: [
+
+          /// HEADER
+          const ProfileHeaderCard(
+            name: "Admin D4TI",
+            email: "admin.d4ti@vokasi.edu",
+          ),
+
+          const SizedBox(height: 32),
+
+          /// MENU
+          ProfileMenuTile(
+            icon: Icons.settings,
+            title: "Pengaturan Akun",
+            onTap: () {},
+          ),
+
+          ProfileMenuTile(
+            icon: Icons.security,
+            title: "Keamanan & Privasi",
+            onTap: () {},
+          ),
+
+          ProfileMenuTile(
+            icon: Icons.help_outline,
+            title: "Pusat Bantuan",
+            onTap: () {},
+          ),
+
+          const SizedBox(height: 30),
+
+          /// LOGOUT BUTTON
+          SizedBox(
+            width: double.infinity,
+
+            child: ElevatedButton.icon(
+              onPressed: () {
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("Fitur Logout belum tersedia"),
+                  ),
+                );
+
+              },
+
+              icon: const Icon(Icons.logout),
+
+              label: const Text("Keluar"),
+
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                foregroundColor: Colors.white,
+
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16,
+                ),
+
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\profile\presentation\widgets\profile_header_card.dart
+==============================
+import 'package:flutter/material.dart';
+
+class ProfileHeaderCard extends StatelessWidget {
+  final String name;
+  final String email;
+
+  const ProfileHeaderCard({
+    super.key,
+    required this.name,
+    required this.email,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+
+    final gradient = [
+      Theme.of(context).primaryColor,
+      Theme.of(context).primaryColor.withOpacity(0.7),
+    ];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 24),
+
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: gradient,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+
+        boxShadow: [
+          BoxShadow(
+            color: gradient[0].withOpacity(0.35),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          )
+        ],
+      ),
+
+      child: Column(
+        children: [
+
+          /// Avatar
+          Container(
+            width: 90,
+            height: 90,
+
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+            ),
+
+            child: const Icon(
+              Icons.person,
+              size: 45,
+              color: Colors.black87,
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          /// Name
+          Text(
+            name,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 4),
+
+          /// Email
+          Text(
+            email,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 14,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\features\profile\presentation\widgets\profile_menu_tile.dart
+==============================
+import 'package:flutter/material.dart';
+
+class ProfileMenuTile extends StatelessWidget {
+
+  final IconData icon;
+  final String title;
+  final VoidCallback? onTap;
+
+  const ProfileMenuTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+
+    final primary = Theme.of(context).primaryColor;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+
+      child: ListTile(
+        leading: Container(
+          padding: const EdgeInsets.all(10),
+
+          decoration: BoxDecoration(
+            color: primary.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+
+          child: Icon(icon, color: primary),
+        ),
+
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+
+        trailing: const Icon(
+          Icons.arrow_forward_ios_rounded,
+          size: 16,
+          color: Colors.grey,
+        ),
+
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\modul_2\list.dart
+==============================
+// ignore_for_file: avoid_print
+import 'dart:io';
+
+void main() {
+  List<String> items = ['Asus', 'Lenovo', 'HP', 'Dell', 'Acer'];
+  bool isRunning = true;
+
+  print('\nData Awal ');
+  print(items);
+
+  while (isRunning) {
+    print('\nMenu ');
+    print('1. Tampil berdasarkan index tertentu');
+    print('2. Ubah berdasarkan index tertentu');
+    print('3. Hapus berdasarkan index tertentu');
+    print('4. Tampilkan hasil akhir & Keluar');
+    stdout.write('Silahkan Pilih (1-4): ');
+    
+    String? choice = stdin.readLineSync();
+
+    if (choice == '1') {
+      // Tampil berdasarkan index
+      stdout.write('Masukkan index yang ingin ditampilkan (0 - ${items.length - 1}): ');
+      int? idx = int.tryParse(stdin.readLineSync() ?? '-1');
+      if (idx != null && idx >= 0 && idx < items.length) {
+        print('Data pada index $idx adalah: ${items[idx]}');
+      } else {
+        print('Index tidak valid!');
+      }
+
+    } else if (choice == '2') {
+      // Ubah berdasarkan index
+      stdout.write('Masukkan index yang ingin diubah (0 - ${items.length - 1}): ');
+      int? idx = int.tryParse(stdin.readLineSync() ?? '-1');
+      if (idx != null && idx >= 0 && idx < items.length) {
+        stdout.write('Masukkan data baru: ');
+        String? newData = stdin.readLineSync();
+        items[idx] = newData ?? '';
+        print('Data pada index $idx berhasil diubah!');
+      } else {
+        print('Index tidak valid!');
+      }
+
+    } else if (choice == '3') {
+      // Hapus berdasarkan index
+      stdout.write('Masukkan index yang ingin dihapus (0 - ${items.length - 1}): ');
+      int? idx = int.tryParse(stdin.readLineSync() ?? '-1');
+      if (idx != null && idx >= 0 && idx < items.length) {
+        String removedItem = items.removeAt(idx);
+        print('Data "$removedItem" pada index $idx berhasil dihapus!');
+      } else {
+        print('Index tidak valid!');
+      }
+
+    } else if (choice == '4') {
+      // Tampilkan hasil akhir dan keluar dari perulangan [cite: 83]
+      print('\nSemua Data '); // Sesuai format contoh di modul [cite: 85]
+      for (int i = 0; i < items.length; i++) {
+        print('Index $i: ${items[i]}'); // [cite: 86, 87, 88, 89]
+      }
+      isRunning = false; // Menghentikan perulangan
+
+    } else {
+      print('Pilihan tidak dikenali, silakan coba lagi.');
+    }
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\modul_2\map1.dart
+==============================
+// ignore_for_file: avoid_print
+import 'dart:io';
+
+void main() {
+  Map<String, String> dataKaryawan = {
+    'K01': 'Andi',
+    'K02': 'Sinta',
+    'K03': 'Bima',
+  };
+  
+  bool isRunning = true;
+
+  while (isRunning) {
+    print('\nMenu');
+    print('1. Tampilkan semua data (Key, Value, Total)');
+    print('2. Tampilkan data berdasarkan ID (Key)');
+    print('3. Tambah data baru');
+    print('4. Ubah data berdasarkan ID');
+    print('5. Hapus data berdasarkan ID');
+    print('6. Cek apakah ID tertentu ada');
+    print('7. Keluar');
+    stdout.write('Pilih aksi (1-7): ');
+    
+    String? choice = stdin.readLineSync();
+
+    if (choice == '1') {
+      // Tampilkan semua key, semua value, dan jumlah data 
+      print('\nSemua Data');
+      print('Daftar ID (Keys): ${dataKaryawan.keys.toList()}');
+      print('Daftar Nama (Values): ${dataKaryawan.values.toList()}');
+      print('Total data: ${dataKaryawan.length}');
+      print('Format Map Asli: $dataKaryawan');
+
+    } else if (choice == '2') {
+      // Tampilkan data tertentu berdasarkan key [cite: 143, 144]
+      stdout.write('Masukkan ID Karyawan: ');
+      String? id = stdin.readLineSync();
+      if (dataKaryawan.containsKey(id)) {
+        print('Nama Karyawan dengan ID $id adalah: ${dataKaryawan[id]}');
+      } else {
+        print('Data dengan ID "$id" tidak ditemukan!');
+      }
+
+    } else if (choice == '3') {
+      // Tambah data [cite: 138, 139]
+      stdout.write('Masukkan ID Baru (Key): ');
+      String? id = stdin.readLineSync();
+      stdout.write('Masukkan Nama (Value): ');
+      String? nama = stdin.readLineSync();
+      
+      if (id != null && nama != null) {
+        if (dataKaryawan.containsKey(id)) {
+          print('Gagal! ID "$id" sudah dipakai oleh ${dataKaryawan[id]}.');
+        } else {
+          dataKaryawan[id] = nama; 
+          print('Data berhasil ditambahkan!');
+        }
+      }
+
+    } else if (choice == '4') {
+      // Ubah data 
+      stdout.write('Masukkan ID yang ingin diubah: ');
+      String? id = stdin.readLineSync();
+      
+      if (dataKaryawan.containsKey(id)) {
+        stdout.write('Masukkan Nama baru: ');
+        String? namaBaru = stdin.readLineSync();
+        dataKaryawan[id!] = namaBaru ?? '';
+        print('Data ID "$id" berhasil diubah menjadi "$namaBaru"!');
+      } else {
+        print('Data dengan ID "$id" tidak ditemukan!');
+      }
+
+    } else if (choice == '5') {
+      // Hapus data 
+      stdout.write('Masukkan ID yang ingin dihapus: ');
+      String? id = stdin.readLineSync();
+      
+      if (dataKaryawan.containsKey(id)) {
+        String? namaDihapus = dataKaryawan.remove(id);
+        print('Data "$namaDihapus" (ID: $id) berhasil dihapus!');
+      } else {
+        print('Data dengan ID "$id" tidak ditemukan!');
+      }
+
+    } else if (choice == '6') {
+      // Cek data berdasarkan key 
+      stdout.write('Masukkan ID yang ingin dicek: ');
+      String? id = stdin.readLineSync();
+      bool ada = dataKaryawan.containsKey(id);
+      print('Apakah ID "$id" terdaftar? $ada');
+
+    } else if (choice == '7') {
+      print('Im outta Here...');
+      isRunning = false;
+
+    } else {
+      print('Pilihan tidak valid!');
+    }
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\modul_2\map2.dart
+==============================
+// ignore_for_file: avoid_print
+import 'dart:io';
+
+void main() {
+  print('Input Data Karyawan (Single)');
+  Map<String, dynamic> karyawanSingle = {};
+  
+  stdout.write('Masukkan ID: ');
+  karyawanSingle['id'] = stdin.readLineSync();
+  
+  stdout.write('Masukkan Nama: ');
+  karyawanSingle['nama'] = stdin.readLineSync();
+  
+  stdout.write('Masukkan Divisi: ');
+  karyawanSingle['divisi'] = stdin.readLineSync();
+  
+  stdout.write('Masukkan Hari Bekerja: ');
+  karyawanSingle['hari'] = double.tryParse(stdin.readLineSync() ?? '0') ?? 0.0;
+  
+  print('Data Karyawan: $karyawanSingle');
+
+
+  print('\n----------------------------------------\n');
+
+
+  print('Input Data Karyawan (Multiple)');
+  List<Map<String, dynamic>> daftarKaryawan = [];
+  
+  stdout.write('Masukkan jumlah karyawan: ');
+  int jumlah = int.tryParse(stdin.readLineSync() ?? '0') ?? 0;
+  
+  for (int i = 0; i < jumlah; i++) {
+    print('\nKaryawan ke-${i + 1}');
+    Map<String, dynamic> dataTemp = {};
+    
+    stdout.write('Masukkan ID: ');
+    dataTemp['id'] = stdin.readLineSync();
+    
+    stdout.write('Masukkan Nama: ');
+    dataTemp['nama'] = stdin.readLineSync();
+    
+    stdout.write('Masukkan Divisi: ');
+    dataTemp['divisi'] = stdin.readLineSync();
+    
+    stdout.write('Masukkan Hari Bekerja: ');
+    dataTemp['hari'] = double.tryParse(stdin.readLineSync() ?? '0') ?? 0.0;
+    
+    // Memasukkan Map ke dalam List
+    daftarKaryawan.add(dataTemp);
+  }
+  
+  print('\n=== HASIL AKHIR MULTIPLE DATA ===');
+  for (int i = 0; i < daftarKaryawan.length; i++) {
+    print('Data Karyawan ke-${i+1}: ${daftarKaryawan[i]}');
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\modul_2\set.dart
+==============================
+// ignore_for_file: avoid_print
+import 'dart:io';
+
+void main() {
+  Set<String> techStack = {'HTML', 'CSS', 'SQL', 'React', 'Vue'};
+  bool isRunning = true;
+
+  while (isRunning) {
+    print('\nMenu ');
+    print('1. Tampilkan semua data');
+    print('2. Tambah data baru');
+    print('3. Hapus data tertentu');
+    print('4. Cek keberadaan data');
+    print('5. Keluar');
+    stdout.write('Pilih aksi (1-5): ');
+    
+    String? choice = stdin.readLineSync();
+
+    if (choice == '1') {
+      // Menampilkan semua data beserta totalnya
+      print('\nSemua Data ');
+      int urutan = 1;
+      for (String item in techStack) {
+        print('$urutan. $item');
+        urutan++;
+      }
+      print('Total data: ${techStack.length}');
+
+    } else if (choice == '2') {
+      // Tambah data (sekaligus mendemonstrasikan penolakan duplikat)
+      stdout.write('Masukkan data baru: ');
+      String? newData = stdin.readLineSync();
+      
+      if (newData != null && newData.isNotEmpty) {
+        // method .add() pada Set akan me-return true jika sukses, 
+        // dan false jika gagal (karena data sudah ada/duplikat)
+        bool isAdded = techStack.add(newData); 
+        if (isAdded) {
+          print('Data "$newData" berhasil ditambahkan!');
+        } else {
+          print('Gagal! Data "$newData" sudah ada di dalam Set (Duplikat ditolak).');
+        }
+      }
+
+    } else if (choice == '3') {
+      // Hapus data berdasarkan nilainya
+      stdout.write('Masukkan data yang ingin dihapus: ');
+      String? delData = stdin.readLineSync();
+      
+      if (delData != null && delData.isNotEmpty) {
+        // method .remove() me-return true jika data ditemukan dan dihapus
+        if (techStack.remove(delData)) {
+          print('Data "$delData" berhasil dihapus!');
+        } else {
+          print('Data "$delData" tidak ditemukan!');
+        }
+      }
+
+    } else if (choice == '4') {
+      // Cek apakah data tertentu ada di dalam Set
+      stdout.write('Masukkan data yang ingin dicek: ');
+      String? checkData = stdin.readLineSync();
+      
+      if (checkData != null && checkData.isNotEmpty) {
+        if (techStack.contains(checkData)) {
+          print('Data "$checkData" ada di Set!');
+        } else {
+          print('Data "$checkData" tidak ada di Set!');
+        }
+      }
+
+    } else if (choice == '5') {
+      print('Im Outta Here...');
+      isRunning = false;
+
+    } else {
+      print('Pilihan tidak valid, silakan coba lagi!');
+    }
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\modul_3\class_objek.dart
+==============================
+// ignore_for_file: avoid_print, use_super_parameters
+
+import 'dart:io';
+
+// d. Mixin
+mixin Organisasi {
+  void ikutOrganisasi(String namaOrganisasi) {
+    print("Aktif berorganisasi di: $namaOrganisasi");
+  }
+}
+
+mixin Penelitian {
+  void buatJurnal(String judul) {
+    print("Sedang meneliti/membuat jurnal: $judul");
+  }
+}
+
+mixin Pengabdian {
+  void ikutKepanitiaan(String namaAcara) {
+    print("Menjadi panitia di acara: $namaAcara");
+  }
+}
+
+// a. Class
+class Mahasiswa {
+  String? nama;
+  int? nim;
+  String? jurusan;
+
+  Mahasiswa({this.nama, this.nim, this.jurusan});
+
+  void tampilkanData() {
+    print("\n--- Data Mahasiswa ---");
+    print("Nama    : ${nama ?? 'Belum diisi'}");
+    print("NIM     : ${nim ?? 'Belum diisi'}");
+    print("Jurusan : ${jurusan ?? 'Belum diisi'}");
+  }
+}
+
+// c. Extends
+class MahasiswaAktif extends Mahasiswa with Organisasi, Penelitian {
+  int? semester;
+
+  MahasiswaAktif({String? nama, int? nim, String? jurusan, this.semester})
+      : super(nama: nama, nim: nim, jurusan: jurusan);
+
+  @override
+  void tampilkanData() {
+    super.tampilkanData();
+    print("Status  : Mahasiswa Aktif (Semester ${semester ?? '-'})");
+  }
+}
+
+class MahasiswaAlumni extends Mahasiswa {
+  int? tahunLulus;
+  String? pekerjaan;
+
+  MahasiswaAlumni({String? nama, int? nim, String? jurusan, this.tahunLulus, this.pekerjaan})
+      : super(nama: nama, nim: nim, jurusan: jurusan);
+
+  @override
+  void tampilkanData() {
+    super.tampilkanData();
+    print("Status    : Alumni (Lulus tahun ${tahunLulus ?? '-'})");
+    print("Pekerjaan : ${pekerjaan ?? 'Belum bekerja'}");
+  }
+}
+
+// b. Object & Main Function
+void main() {
+  print("=== Sistem Input Data Mahasiswa ===");
+
+  var mhsAktif = MahasiswaAktif();
+
+  stdout.write("Masukkan Nama Mahasiswa Aktif: ");
+  mhsAktif.nama = stdin.readLineSync();
+
+  stdout.write("Masukkan NIM: ");
+  mhsAktif.nim = int.tryParse(stdin.readLineSync() ?? '');
+
+  stdout.write("Masukkan Jurusan: ");
+  mhsAktif.jurusan = stdin.readLineSync();
+
+  stdout.write("Semester berapa sekarang?: ");
+  mhsAktif.semester = int.tryParse(stdin.readLineSync() ?? '');
+
+  mhsAktif.tampilkanData();
+  mhsAktif.ikutOrganisasi("BEM Fakultas");
+  mhsAktif.buatJurnal("Sistem Keamanan Jaringan");
+
+  print("\n-----------------------------------\n");
+
+  print("=== Data Alumni (Hardcoded) ===");
+  var mhsAlumni = MahasiswaAlumni(
+    nama: "Anang Prasetyo",
+    nim: 4342110001,
+    jurusan: "Teknik Informatika",
+    tahunLulus: 2023,
+    pekerjaan: "Backend Developer",
+  );
+
+  mhsAlumni.tampilkanData();
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\lib\main.dart
+==============================
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/theme/app_theme.dart';
+import 'features/dashboard/presentation/pages/dashboard_page.dart';
+
+void main() {
+  // Wajib dibungkus ProviderScope untuk Riverpod
+  runApp(const ProviderScope(child: MyApp()));
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Dashboard Mahasiswa D4TI',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme, // Memanggil tema yang sudah kita buat
+      home: const DashboardPage(),
+    );
+  }
+}
+
+
+==============================
+FILE: D:\DEV\project-mobile\mobile_app\test\widget_test.dart
+==============================
+// This is a basic Flutter widget test.
+//
+// To perform an interaction with a widget in your test, use the WidgetTester
+// utility in the flutter_test package. For example, you can send tap and scroll
+// gestures. You can also use WidgetTester to find child widgets in the widget
+// tree, read text, and verify that the values of widget properties are correct.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:mobile_app/main.dart';
+
+void main() {
+  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+    // Build our app and trigger a frame.
+    await tester.pumpWidget(const MyApp());
+
+    // Verify that our counter starts at 0.
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('1'), findsNothing);
+
+    // Tap the '+' icon and trigger a frame.
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump();
+
+    // Verify that our counter has incremented.
+    expect(find.text('0'), findsNothing);
+    expect(find.text('1'), findsOneWidget);
+  });
+}
+
+
